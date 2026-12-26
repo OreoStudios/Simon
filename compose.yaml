@@ -1,0 +1,66 @@
+services:
+  simon:
+    build: .
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ai
+      SERVER_ADDRESS: 0.0.0.0
+      OLLAMA_BASE_URL: http://ollama:11434
+      SIMON_CHAT_MODEL: ${SIMON_CHAT_MODEL:-qwen3:8b}
+      SIMON_PROVIDER: ${SIMON_PROVIDER:-ollama}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SIMON_OPENAI_MODEL: ${SIMON_OPENAI_MODEL:-gpt-6.1-terra}
+      SIMON_OPENAI_READS_SOURCE: ${SIMON_OPENAI_READS_SOURCE:-false}
+      SIMON_OPENAI_EFFORT: ${SIMON_OPENAI_EFFORT:-low}
+      SIMON_API_KEYS: ${SIMON_API_KEYS:?website=<key>,discord=<key>}
+      SIMON_REQUESTS_PER_HOUR: ${SIMON_REQUESTS_PER_HOUR:-40}
+    ports:
+      - "127.0.0.1:${SIMON_PORT:-8081}:8080"
+    volumes:
+      # Built with scripts/index.sh and copied to the server. Never part of the image.
+      - ${SIMON_KNOWLEDGE_FILE:-./data/knowledge.jsonl.gz}:/app/data/knowledge.jsonl.gz:ro
+      # SmartMenus source for the code reader. Leave the file out to answer from the documentation only.
+      - ${SIMON_CODE_FILE:-./data/code.jsonl.gz}:/app/data/code.jsonl.gz:ro
+      - menus:/app/data/menus
+    networks: [private]
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      - ollama
+  ollama:
+    image: ollama/ollama:0.13.5
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      # The chat model and the small embedding model stay loaded together.
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [private]
+  # Started with: docker compose --profile discord up -d --build
+  discord:
+    profiles: [discord]
+    build: discord-bot
+    restart: unless-stopped
+    environment:
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      # Optional: answers normal messages in this one channel.
+      DISCORD_CHANNEL_ID: ${DISCORD_CHANNEL_ID:-}
+      # OWLang's HTTP client only accepts https, so this is Simon's public address.
+      SIMON_URL: ${SIMON_URL:-}
+      SIMON_KEY: ${SIMON_DISCORD_KEY:-}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+networks:
+  private:
+    driver: bridge
+volumes:
+  ollama-models:
+  menus:

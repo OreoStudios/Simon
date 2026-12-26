@@ -1,0 +1,13 @@
+# Builds the knowledge bundle and exits. See docs/knowledge.md.
+spring:
+  main:
+    web-application-type: none
+simon:
+  index:
+    # Comma-separated files and folders whose Markdown, HTML and YAML customers may already read.
+    published: ${SIMON_INDEX_PUBLISHED}
+    # Comma-separated Java roots. Facts go to the knowledge bundle, the code to its own file.
+    source: ${SIMON_INDEX_SOURCE:}
+    # Titles of documentation sections that this version contradicts, as a regular expression.
+    outdated: ${SIMON_INDEX_OUTDATED:}
+    version: ${SIMON_INDEX_VERSION}
