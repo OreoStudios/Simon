@@ -32,7 +32,7 @@ Conversations live in memory: 12 turns each, 1000 conversations, gone after a re
 | `OPENAI_API_KEY` | | Required for `openai` |
 | `SIMON_OPENAI_MODEL` | `gpt-6.1-terra` | |
 | `SIMON_OPENAI_EFFORT` | `low` | `none`, `low`, `medium`, `high`: reasoning before each answer |
-| `SIMON_OPENAI_READS_SOURCE` | false | Send matching source code to OpenAI when the documentation lacks the answer |
+| `SIMON_OPENAI_READS_SOURCE` | false | Send the source code that matches each question to OpenAI. Without it, OpenAI answers from the documentation only |
 | `SIMON_REQUESTS_PER_HOUR` | 40 | Per user |
 | `SIMON_PARALLEL` | 1 | Questions at the same time, raise it with `OLLAMA_NUM_PARALLEL` |
 | `SIMON_CONTEXT` | 12288 | Ollama only: model context in tokens |
