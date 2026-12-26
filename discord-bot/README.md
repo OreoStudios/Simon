@@ -12,10 +12,10 @@ writes the answer into that reply, with the menus attached if it built some. Eac
 | `DISCORD_CHANNEL_ID` | same | Optional. Also answers normal messages in this one channel |
 
 ```sh
-docker compose --profile discord up -d --build      # compiles the bot, runs its offline tests, starts it next to Simon
+docker compose up -d --build      # compiles the bot, runs its offline tests, starts it next to Simon
 ```
 
-Invite it with the scopes `bot` and `applications.commands`. Without a support channel it needs no intents and cannot read messages.
+Without `DISCORD_BOT_TOKEN` the container stays idle. Invite the bot with the scopes `bot` and `applications.commands`. Without a support channel it needs no intents and cannot read messages.
 
 ## Support channel
 

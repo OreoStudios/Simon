@@ -1,6 +1,7 @@
 # Knowledge
 
-`scripts/index.sh <SmartMenus checkout>` writes `data/knowledge.jsonl.gz` and `data/code.jsonl.gz`. Run it for every SmartMenus release.
+`scripts/index.sh <SmartMenus checkout>` writes `data/knowledge.jsonl.gz` and `data/code.jsonl.gz`. The Docker image does this itself, for the SmartMenus
+commit in the `Dockerfile`. Change that commit for every SmartMenus release.
 
 The knowledge bundle holds:
 
@@ -20,4 +21,4 @@ facts for a second try. Without that file Simon answers from the documentation o
 ## Search
 
 Each question becomes English keywords for a word search (BM25). If `bge-m3` was installed while indexing, a search by meaning runs too and both rankings
-are merged. Without it the word search continues alone. The index is in memory.
+are merged. Without it, as in the Docker image, the word search works alone. The index is in memory.

@@ -13,14 +13,11 @@ It runs on Ollama for free, or on OpenAI. Java 21, Spring Boot, Spring Modulith,
 ## Start
 
 ```sh
-mvn package                                        # needs Java 21
-scripts/index.sh ../SmartMenus-V2                  # builds the knowledge from a SmartMenus checkout
-cp .env.example .env                               # fill in SIMON_API_KEYS
-docker compose up -d --build
-docker compose exec ollama ollama pull qwen3:8b
+cp .env.example .env              # fill in SIMON_API_KEYS
+docker compose up -d --build      # also builds the knowledge and downloads the AI model
 ```
 
-Then open http://localhost:8081. For the bot see [discord-bot](discord-bot/README.md).
+Then open http://localhost:8081. On a server with Coolify, see [deployment](docs/deployment.md#coolify). For the bot see [discord-bot](discord-bot/README.md).
 
 ## Documentation
 
