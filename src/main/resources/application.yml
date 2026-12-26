@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: simon
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+simon:
+  menus:
+    directory: ${SIMON_MENUS:data/menus}
+  knowledge:
+    bundle: ${SIMON_KNOWLEDGE_BUNDLE:data/knowledge.jsonl.gz}
+    # The source code of SmartMenus. Without it Simon answers from the documentation only.
+    code: ${SIMON_CODE_BUNDLE:data/code.jsonl.gz}
+    # Empty turns vectors off and keeps keyword search only.
+    embedding-model: ${SIMON_EMBEDDING_MODEL:bge-m3}
