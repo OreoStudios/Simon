@@ -15,8 +15,8 @@ A passage that looks like it contains a credential is skipped with a warning.
 
 ## Source code
 
-The documentation answers first. Only when it does not hold the answer, a separate model call reads the best matching methods from `code.jsonl.gz` and returns
-facts for a second try. Without that file Simon answers from the documentation only. With OpenAI it is off unless `SIMON_OPENAI_READS_SOURCE=true`.
+The code is the source of truth. For every support question a separate model call first reads the best matching methods from `code.jsonl.gz` and returns facts.
+They win over the guide, and the guide wins over the rest of the documentation. `code.jsonl.gz` holds every Java file of the plugin. Without that file Simon answers from the documentation only. With OpenAI it is off unless `SIMON_OPENAI_READS_SOURCE=true`.
 
 ## Search
 

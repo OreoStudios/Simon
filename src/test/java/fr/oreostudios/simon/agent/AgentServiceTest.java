@@ -64,19 +64,20 @@ class AgentServiceTest {
         for (String part : List.of("rows: {1 to 6}", "lignes {x}", "TEST-1", "reply in French")) assertTrue(prompts.getLast().contains(part), part);
     }
 
-    @Test void readsTheCodeOnlyForWhatTheDocumentationLacks() throws Exception {
+    @Test void readsTheCodeFirstForEveryQuestion() throws Exception {
         String plan = "{\"build\":false,\"language\":\"English\",\"question\":\"What is the limit?\",\"keywords\":[\"limit\"]}";
         when(knowledge.hasCode()).thenReturn(true);
-        when(knowledge.code("What is the limit?", List.of("What is the limit?", "limit"), 5)).thenReturn(List.of(new Passage("A.java#1", "Rows: check", "int secretField = 3;", null)));
-        assertEquals("1 to 6", ask(owner, null, "limit?", plan, "1 to 6").message());
-        verify(knowledge, never()).code(any(), any(), anyInt());
-
-        prompts.clear();
-        var reply = ask(owner, null, "limit? SECRETWORD", plan, "NOT_IN_DOCS.", "{\"facts\":[\"The limit is 3.\",\"It is secretField\"]}", "3");
+        when(knowledge.code(eq("What is the limit?"), eq(List.of("What is the limit?", "limit")), anyInt())).thenReturn(List.of(new Passage("A.java#1", "Rows: check", "int secretField = 3;", null)));
+        var reply = ask(owner, null, "limit? SECRETWORD", plan, "{\"facts\":[\"The limit is 3.\",\"It is secretField\"]}", "3");
         assertEquals("3", reply.message());
-        assertEquals(List.of("Rows", "SmartMenus source code"), reply.sources());
-        assertTrue(prompts.get(2).contains("secretField") && !prompts.get(2).contains("SECRETWORD"));
-        assertTrue(prompts.get(3).contains("The limit is 3.") && !prompts.get(3).contains("secretField") && !prompts.get(3).contains("NOT_IN_DOCS"));
+        assertEquals(Set.of("Rows", "SmartMenus source code"), Set.copyOf(reply.sources()));
+        assertTrue(prompts.get(1).contains("secretField") && !prompts.get(1).contains("SECRETWORD"));
+        String last = prompts.getLast();
+        assertTrue(last.contains("The limit is 3.") && !last.contains("secretField"));
+        assertTrue(last.indexOf("The limit is 3.") < last.indexOf("rows: {1 to 6}"), last);
+
+        // The documentation still answers when the code cannot be read.
+        assertEquals("1 to 6", ask(owner, null, "limit?", plan, "FAIL", "1 to 6").message());
     }
 
     @Test void answersAChatMessageOnlyWhenItNeedsSupport() throws Exception {

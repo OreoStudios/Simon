@@ -23,7 +23,6 @@ class AgentService {
     private static final Logger LOG = LoggerFactory.getLogger(AgentService.class);
     private static final int MAX_HISTORY = 6, MAX_REMEMBERED = 4000, WAIT_SECONDS = 60, MAX_ANSWER = 1500, MAX_QUESTION = 12_000;
 
-    private static final String MISSING = "NOT_IN_DOCS";
 
     record Reply(String message, UUID conversationId, List<String> sources, MenuStore.Stored menus) {}
     /** @param direct  an explicit reply to one of Simon's messages
@@ -169,16 +168,12 @@ class AgentService {
         if (!plan.keywords().isEmpty()) queries.add(String.join(" ", plan.keywords()));
         String found = "KNOWLEDGE\n" + AgentTools.format(knowledge.search(words, queries, models.passages()), sources);
         String asked = "USER MESSAGE\n" + (log ? describe(question) : question.length() <= MAX_QUESTION ? question : question.substring(0, MAX_QUESTION) + "\n(shortened)") + (file == null ? "" : MenuFile.report(file));
-        boolean readable = knowledge.hasCode() && plan.question() != null && !plan.question().isBlank();
-        if (readable) {
-            String answer = say(history, found + asked + replyIn(plan) + "\n(If the KNOWLEDGE does not contain the exact answer, reply only "
-                    + MISSING + ".)", sources);
-            if (!answer.contains(MISSING)) return answer;
-            // The documentation is quicker and easier to read right, so the code only fills its gaps.
+        // The code is what the plugin really does, so it is read for every question and goes before the documentation.
+        if (knowledge.hasCode() && plan.question() != null && !plan.question().isBlank()) {
             var facts = codeReader.facts(plan.question(), plan.keywords());
             if (!facts.isEmpty()) {
                 sources.add("SmartMenus source code");
-                found += "[Read from the source code]\n- " + String.join("\n- ", facts) + "\n\n";
+                found = "[Read from the source code]\n- " + String.join("\n- ", facts) + "\n\n" + found;
             }
         }
         return say(history, found + asked + replyIn(plan), sources);
