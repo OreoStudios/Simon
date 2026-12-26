@@ -20,6 +20,17 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn --batch-mode --no-transfer-progress verify
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # Builds the image with its knowledge and checks that Simon starts with it.
+      - run: docker build -t simon .
+      - run: |
+          docker run -d --name simon --read-only --tmpfs /tmp -p 8080:8080 -e SPRING_PROFILES_ACTIVE=ai -e SERVER_ADDRESS=0.0.0.0 \
+            -e SIMON_API_KEYS=website=000000000000000000000000 simon
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/v1/status || { docker logs simon; exit 1; }
   discord-bot:
     runs-on: ubuntu-latest
     timeout-minutes: 30
